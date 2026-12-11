@@ -1,0 +1,129 @@
+/* ==================== PRELOADER — cortina única ==================== */
+.preloader {
+    --preloader-ease: cubic-bezier(0.76, 0, 0.24, 1);
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: all;
+}
+
+.preloader--saindo {
+    pointer-events: none;
+}
+
+/* painel escuro que cobre a tela; sobe inteiro de uma vez, com a base reta */
+.preloader-painel {
+    position: absolute;
+    inset: 0;
+    background: #0B1E24;
+    will-change: transform;
+}
+
+.preloader--saindo .preloader-painel {
+    animation: preloaderSobe 1.15s var(--preloader-ease) 0.35s forwards;
+}
+
+@keyframes preloaderSobe {
+    to { transform: translateY(-100%); }
+}
+
+/* monograma dentro de um anel que se desenha enquanto carrega */
+.preloader-marca {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 88px;
+    height: 88px;
+    margin: -44px 0 0 -44px;
+    display: grid;
+    place-items: center;
+    transition: opacity 0.4s ease, transform 0.5s var(--preloader-ease), filter 0.4s ease;
+}
+
+.preloader-anel {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.preloader-anel circle {
+    fill: none;
+    stroke-width: 0.8;
+}
+
+.preloader-anel-base {
+    stroke: rgba(201, 169, 110, 0.16);
+}
+
+.preloader-anel-traco {
+    stroke: #C9A96E;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    animation: preloaderAnel 1.25s cubic-bezier(0.65, 0, 0.35, 1) 0.05s forwards;
+}
+
+@keyframes preloaderAnel {
+    to { stroke-dashoffset: 0; }
+}
+
+.preloader-monograma {
+    font-family: 'Bodoni Moda', 'Didot', Georgia, serif;
+    font-weight: 400;
+    font-size: 44px;
+    line-height: 1;
+    color: #C9A96E;
+    transform: translateY(-1px);
+    animation: preloaderS 0.9s ease-out both;
+}
+
+@keyframes preloaderS {
+    from { opacity: 0; filter: blur(6px); }
+    to { opacity: 1; filter: blur(0); }
+}
+
+.preloader--saindo .preloader-marca {
+    opacity: 0;
+    transform: translateY(-18px);
+    filter: blur(3px);
+}
+
+/* enquanto carrega: sem rolagem e com as animações da página paradas,
+   para o Hero começar a entrar só quando a cortina sobe */
+html.is-loading,
+html.is-loading body {
+    overflow: hidden;
+}
+
+html.is-loading *:not(.preloader, .preloader *) {
+    animation-play-state: paused !important;
+}
+
+/* o Hero se assenta levemente enquanto é revelado */
+.hero {
+    transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.is-loading .hero {
+    transform: scale(1.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .preloader--saindo .preloader-painel {
+        animation: none;
+        opacity: 0;
+        transition: opacity 0.5s ease 0.2s;
+    }
+
+    .preloader-anel-traco,
+    .preloader-monograma {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    html.is-loading .hero {
+        transform: none;
+    }
+}

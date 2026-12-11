@@ -1,0 +1,7 @@
+node_modules
+dist
+_original
+.vercel
+_motion
+*.log
+.DS_Store
